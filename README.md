@@ -1,7 +1,8 @@
 # Replay
 
 A [Geode](https://geode-sdk.org) mod for Geometry Dash (Steam, version 2.2091, Geode v6.1.0)
-that records your clicks in a level and plays them back, frame by frame.
+that records your clicks in a level, plays them back frame by frame, and renders them to
+video.
 
 See [about.md](about.md) for how to use it.
 
@@ -20,6 +21,16 @@ and put it in `Geometry Dash\geode\mods`.
 - Playback presses the same buttons at the start of those steps. With **Accuracy fix**
   on, the player is first put back where they were when the click was recorded.
 - Respawning at a practice checkpoint drops the clicks after that checkpoint.
+
+### Videos (`src/render.cpp`)
+
+- While rendering, `CCScheduler::update` always gets exactly `1 / fps` seconds, so the
+  game advances one video frame per drawn frame.
+- Each frame is read back from the back buffer just before `CCEGLView::swapBuffers`.
+- A worker thread converts it to NV12 and feeds Windows' Media Foundation H.264 encoder
+  (`IMFSinkWriter`), so there's no ffmpeg to install.
+- The level's song is decoded with GD's FMOD (`Sound::readData`) from the level's song
+  offset and written as an AAC track.
 
 ## Build
 

@@ -5,9 +5,9 @@
 	},
 	"id": "william.gd-replay",
 	"name": "Replay",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "William",
-	"description": "Record your clicks in a level and play them back, frame by frame.",
+	"description": "Record your clicks in a level, play them back frame by frame, and turn them into videos.",
 	"settings": {
 		"accuracy-fix": {
 			"type": "bool",
@@ -20,6 +20,59 @@
 			"name": "Show status",
 			"description": "Show a small \"Recording\" / \"Playing\" label in the bottom-left corner of a level.",
 			"default": true
+		},
+		"video-title": {
+			"type": "title",
+			"name": "Videos"
+		},
+		"render-fps": {
+			"type": "int",
+			"name": "Video FPS",
+			"description": "Frames per second of rendered videos. The game moves exactly one frame per drawn frame while rendering, so the video is smooth whatever your real framerate is.",
+			"default": 60,
+			"min": 24,
+			"max": 240,
+			"control": {
+				"slider": false,
+				"big-arrows": true,
+				"big-arrow-step": 30
+			}
+		},
+		"render-bitrate": {
+			"type": "int",
+			"name": "Video quality (Mbps)",
+			"description": "Bitrate of rendered videos in megabits per second. Higher looks better and makes bigger files. 20 is good for 1080p at 60 FPS; try 40 or more for 1440p or 120 FPS.",
+			"default": 20,
+			"min": 2,
+			"max": 200,
+			"control": {
+				"slider": false,
+				"big-arrows": true,
+				"big-arrow-step": 10
+			}
+		},
+		"render-music": {
+			"type": "bool",
+			"name": "Add the level's song",
+			"description": "Put the level's song in the video, starting at the level's song offset. Sound effects and song triggers aren't included.",
+			"default": true
+		},
+		"render-extra": {
+			"type": "float",
+			"name": "Seconds after the end",
+			"description": "How long to keep recording after the level is completed.",
+			"default": 2.0,
+			"min": 0.0,
+			"max": 30.0,
+			"control": {
+				"slider": false
+			}
+		},
+		"render-gpu": {
+			"type": "bool",
+			"name": "Use the GPU encoder",
+			"description": "Encode videos on the graphics card. Faster, but some graphics drivers have trouble with it. Turn it off if videos fail.",
+			"default": false
 		}
 	}
 }

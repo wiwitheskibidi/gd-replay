@@ -5,6 +5,7 @@
 // same button at the start of that step, before the step's physics run.
 
 #include "replay.hpp"
+#include "render.hpp"
 
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -145,6 +146,7 @@ namespace replay {
 
     std::string statusText() {
         auto const& b = bot();
+        if (render::active()) return "";
         switch (b.mode) {
             case Mode::Record:
                 return fmt::format("Recording - {} clicks", b.macro.inputs.size());
@@ -230,6 +232,13 @@ class $modify(ReplayPlayLayer, PlayLayer) {
 
     void resetLevel() {
         auto& b = replay::bot();
+        if (replay::render::active()) {
+            using replay::render::EndReason;
+            auto reason = m_hasCompletedLevel ? EndReason::Finished
+                : (m_player1 && m_player1->m_isDead) ? EndReason::Died
+                : EndReason::Stopped;
+            replay::render::finish(reason);
+        }
         replay::noteCheckpoints(this);
         PlayLayer::resetLevel();
 
@@ -244,10 +253,14 @@ class $modify(ReplayPlayLayer, PlayLayer) {
             b.next = replay::firstInputFrom(b.macro, frame);
         }
         if (b.usedReplay) m_isTestMode = true;
+
+        // a video asked for from the pause menu starts on this restart
+        if (replay::render::pending()) replay::render::begin(this);
     }
 
     void levelComplete() {
         auto& b = replay::bot();
+        replay::render::onLevelComplete();
         if (b.mode == replay::Mode::Record && !b.macro.inputs.empty()) {
             b.macro.endFrame = b.frame;
             auto saved = replay::save(m_level, b.macro);
@@ -267,6 +280,8 @@ class $modify(ReplayPlayLayer, PlayLayer) {
     }
 
     void onQuit() {
+        replay::render::cancelRequest();
+        replay::render::finish(replay::render::EndReason::Quit);
         replay::bot() = replay::Bot{};
         PlayLayer::onQuit();
     }

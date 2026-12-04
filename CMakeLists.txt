@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(GDReplay VERSION 1.0.0)
+project(GDReplay VERSION 1.1.0)
 
 if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
@@ -18,3 +18,6 @@ add_library(${PROJECT_NAME} SHARED ${SOURCES})
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
+
+# Windows' own video encoder (Media Foundation) and the Videos folder lookup
+target_link_libraries(${PROJECT_NAME} mfplat mfreadwrite mfuuid shell32 ole32)

@@ -1,6 +1,7 @@
 // The "Replay" button in the pause menu, its popup, and the status label in levels.
 
 #include "replay.hpp"
+#include "render.hpp"
 
 #include <Geode/modify/PauseLayer.hpp>
 
@@ -27,6 +28,7 @@ protected:
     CCLabelBMFont* m_info = nullptr;
     CCMenuItemSpriteExtra* m_saveButton = nullptr;
     CCMenuItemSpriteExtra* m_deleteButton = nullptr;
+    CCMenuItemSpriteExtra* m_videoButton = nullptr;
 
     PlayLayer* level() {
         return PlayLayer::get();
@@ -39,29 +41,34 @@ protected:
     }
 
     bool init(PauseLayer* pause) {
-        if (!Popup::init(320.f, 200.f)) return false;
+        if (!Popup::init(340.f, 220.f)) return false;
         m_pause = pause;
         this->setTitle("Replay");
 
         m_info = CCLabelBMFont::create("", "chatFont.fnt");
         m_info->setAlignment(kCCTextAlignmentCenter);
         m_info->setScale(.8f);
-        m_mainLayer->addChildAtPosition(m_info, Anchor::Center, {0.f, 32.f});
+        m_mainLayer->addChildAtPosition(m_info, Anchor::Center, {0.f, 36.f});
 
-        this->addButton(smallButton("Record", "GJ_button_06.png"), {-100.f, -18.f}, [this](CCMenuItemSpriteExtra*) {
+        this->addButton(smallButton("Record", "GJ_button_06.png"), {-105.f, -26.f}, [this](CCMenuItemSpriteExtra*) {
             this->onRecord();
         });
-        this->addButton(smallButton("Play", "GJ_button_01.png"), {0.f, -18.f}, [this](CCMenuItemSpriteExtra*) {
+        this->addButton(smallButton("Play", "GJ_button_01.png"), {0.f, -26.f}, [this](CCMenuItemSpriteExtra*) {
             this->onPlay();
         });
-        this->addButton(smallButton("Off"), {100.f, -18.f}, [this](CCMenuItemSpriteExtra*) {
+        this->addButton(smallButton("Off"), {105.f, -26.f}, [this](CCMenuItemSpriteExtra*) {
+            // stopping a video saves what's been rendered so far
+            replay::render::finish(replay::render::EndReason::Stopped);
             replay::stop();
             this->refresh();
         });
-        this->addButton(smallButton("Save now"), {-55.f, -58.f}, [this](CCMenuItemSpriteExtra*) {
+        this->addButton(smallButton("Save now"), {-105.f, -68.f}, [this](CCMenuItemSpriteExtra*) {
             this->onSaveNow();
         }, &m_saveButton);
-        this->addButton(smallButton("Delete", "GJ_button_02.png"), {55.f, -58.f}, [this](CCMenuItemSpriteExtra*) {
+        this->addButton(smallButton("Video", "GJ_button_05.png"), {0.f, -68.f}, [this](CCMenuItemSpriteExtra*) {
+            this->onVideo();
+        }, &m_videoButton);
+        this->addButton(smallButton("Delete", "GJ_button_02.png"), {105.f, -68.f}, [this](CCMenuItemSpriteExtra*) {
             this->onDelete();
         }, &m_deleteButton);
 
@@ -76,7 +83,11 @@ protected:
         bool saved = replay::hasSaved(play->m_level);
 
         std::string line1;
-        switch (b.mode) {
+        if (replay::render::active()) {
+            line1 = replay::render::progressText() + "
+Press Off to stop and keep the video.";
+        }
+        else switch (b.mode) {
             case replay::Mode::Record:
                 line1 = fmt::format("Recording: {} clicks so far.\nFinish the level to save it.", b.macro.inputs.size());
                 break;
@@ -98,6 +109,7 @@ protected:
 
         m_saveButton->setVisible(b.mode == replay::Mode::Record);
         m_deleteButton->setVisible(saved && b.mode != replay::Mode::Play);
+        m_videoButton->setVisible(saved && b.mode != replay::Mode::Record && !replay::render::active());
     }
 
     // Close the popup and restart the level from the very beginning.
@@ -130,6 +142,22 @@ protected:
             FLAlertLayer::create("Can't play the replay", started.unwrapErr(), "OK")->show();
             return;
         }
+        this->restartFromStart();
+    }
+
+    // Plays the saved replay from the start and writes it to an .mp4 in Videos.
+    void onVideo() {
+        auto play = this->level();
+        if (!play) return;
+        if (!replay::hasSaved(play->m_level)) return;
+        auto started = replay::startPlaying(play);
+        if (started.isErr()) {
+            FLAlertLayer::create("Can't play the replay", started.unwrapErr(), "OK")->show();
+            return;
+        }
+        // a video is of a normal run, not practice mode
+        if (play->m_isPracticeMode) play->togglePracticeMode(false);
+        replay::render::request();
         this->restartFromStart();
     }
 
