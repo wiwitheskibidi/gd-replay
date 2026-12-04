@@ -1,0 +1,25 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091"
+	},
+	"id": "william.gd-replay",
+	"name": "Replay",
+	"version": "v1.0.0",
+	"developer": "William",
+	"description": "Record your clicks in a level and play them back, frame by frame.",
+	"settings": {
+		"accuracy-fix": {
+			"type": "bool",
+			"name": "Accuracy fix",
+			"description": "While a replay plays, put the player back exactly where they were at every recorded click. Keeps replays recorded in practice mode (or with lag) from drifting off course.",
+			"default": true
+		},
+		"show-status": {
+			"type": "bool",
+			"name": "Show status",
+			"description": "Show a small \"Recording\" / \"Playing\" label in the bottom-left corner of a level.",
+			"default": true
+		}
+	}
+}

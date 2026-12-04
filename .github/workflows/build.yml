@@ -1,0 +1,63 @@
+name: Build Replay
+
+on:
+  workflow_dispatch:
+  push:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Steam Geometry Dash on PC is 2.2091, which needs Geode v6
+  build:
+    name: Mod (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # turn compiler errors into public annotations (readable without signing in)
+      - run: echo "::add-matcher::.github/clang-matcher.json"
+        shell: bash
+
+      - uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          sdk: v6.1.0
+          # the bindings commit Geode v6.1.0 shipped with
+          bindings: geode-sdk/bindings
+          bindings-ref: c6ebc0888048bebfb55dabb91b9676604317208e
+          configure-args: -DSKIP_BUILDING_CODEGEN=OFF
+          target: Win64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-replay
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
+
+  # Every build on main becomes a release, so the newest mod is always at
+  # https://github.com/<owner>/<repo>/releases/latest/download/william.gd-replay.geode
+  release:
+    name: Publish release
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd-replay
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "build-${{ github.run_number }}" dist/william.gd-replay.geode \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Replay build ${{ github.run_number }}" \
+            --notes "Built from ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)" \
+            --latest
