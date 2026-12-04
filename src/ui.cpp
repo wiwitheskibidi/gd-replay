@@ -84,8 +84,7 @@ protected:
 
         std::string line1;
         if (replay::render::active()) {
-            line1 = replay::render::progressText() + "
-Press Off to stop and keep the video.";
+            line1 = replay::render::progressText() + "\nPress Off to stop and keep the video.";
         }
         else switch (b.mode) {
             case replay::Mode::Record:
