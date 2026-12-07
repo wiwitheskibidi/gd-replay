@@ -1,30 +1,34 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+#include <cstdint>
 #include <string>
 
-// Turning a replay into an .mp4 video (render.cpp).
-//
-// While a video renders, the game advances by exactly one video frame each time it
-// draws, whatever its real framerate is, and every drawn frame is written to the file.
-// The level's song is mixed in from its file, starting at the level's song offset.
+// Writing .mp4 videos (render.cpp). Two kinds:
+// - replay videos: the saved replay, rendered in perfectly even steps with the level's song
+// - screen recordings: whatever is on screen, in real time, with the game's sound
 namespace replay::render {
     enum class EndReason {
         Finished, // the level was completed and the extra seconds after it are done
         Died,     // the player died, so the video stops at the respawn
-        Stopped,  // stopped from the pause menu, or the level was restarted
+        Stopped,  // stopped with a button, or the level was restarted
         Quit,     // left the level
     };
 
-    // a video file is being written
+    // any video is being written
     bool active();
-    // a video will start at the next restart of the level
+    // a replay video is being written
+    bool replayActive();
+
+    // a replay video will start at the next restart of the level
     bool pending();
     void request();
     void cancelRequest();
 
-    // called from PlayLayer::resetLevel when a video was requested
+    // starts the replay video; called from PlayLayer::resetLevel when one was requested
     void begin(PlayLayer* layer);
+    // starts recording the screen
+    void startScreen();
     void finish(EndReason reason);
     void onLevelComplete();
 
@@ -33,6 +37,14 @@ namespace replay::render {
     void markStep();
     void captureIfReady();
 
-    // "Rendering: 0:12 of video so far"
+    // length of the video so far
+    uint64_t seconds();
+    // "Rendering a video: 0:12 so far."
     std::string progressText();
+}
+
+// The record button that floats over every screen (button.cpp). It's drawn after the
+// picture is copied for the video, so it never shows up in one.
+namespace replay::overlay {
+    void draw();
 }

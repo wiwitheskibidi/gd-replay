@@ -5,9 +5,9 @@
 	},
 	"id": "william.gd-replay",
 	"name": "Replay",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "William",
-	"description": "Record your clicks in a level, play them back frame by frame, and turn them into videos.",
+	"description": "Record your clicks and play them back frame by frame, and record videos of anything in the game.",
 	"settings": {
 		"accuracy-fix": {
 			"type": "bool",
@@ -25,10 +25,22 @@
 			"type": "title",
 			"name": "Videos"
 		},
+		"record-button": {
+			"type": "bool",
+			"name": "Show the record button",
+			"description": "A round button over every screen that starts and stops a video of whatever you're doing: menus, levels, the editor. Drag it to move it. It never shows up in videos.",
+			"default": true
+		},
+		"record-sound": {
+			"type": "bool",
+			"name": "Record the game's sound",
+			"description": "Put everything you hear in videos from the record button: music, sound effects, menus. Videos from the Replay menu use the level's song instead.",
+			"default": true
+		},
 		"render-fps": {
 			"type": "int",
 			"name": "Video FPS",
-			"description": "Frames per second of rendered videos. The game moves exactly one frame per drawn frame while rendering, so the video is smooth whatever your real framerate is.",
+			"description": "Frames per second of videos. Replay videos are always perfectly smooth; recordings from the record button are as smooth as the game runs.",
 			"default": 60,
 			"min": 24,
 			"max": 240,
@@ -53,14 +65,14 @@
 		},
 		"render-music": {
 			"type": "bool",
-			"name": "Add the level's song",
-			"description": "Put the level's song in the video, starting at the level's song offset. Sound effects and song triggers aren't included.",
+			"name": "Song in replay videos",
+			"description": "Put the level's song in videos made from the Replay menu, starting at the level's song offset. Sound effects and song triggers aren't included.",
 			"default": true
 		},
 		"render-extra": {
 			"type": "float",
 			"name": "Seconds after the end",
-			"description": "How long to keep recording after the level is completed.",
+			"description": "How long replay videos keep recording after the level is completed.",
 			"default": 2.0,
 			"min": 0.0,
 			"max": 30.0,
@@ -71,8 +83,8 @@
 		"render-gpu": {
 			"type": "bool",
 			"name": "Use the GPU encoder",
-			"description": "Encode videos on the graphics card. Faster, but some graphics drivers have trouble with it. Turn it off if videos fail.",
-			"default": false
+			"description": "Encode videos on the graphics card. Much faster, which keeps the game smooth while recording. If videos fail or look broken, turn this off.",
+			"default": true
 		}
 	}
 }

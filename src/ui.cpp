@@ -58,7 +58,7 @@ protected:
         });
         this->addButton(smallButton("Off"), {105.f, -26.f}, [this](CCMenuItemSpriteExtra*) {
             // stopping a video saves what's been rendered so far
-            replay::render::finish(replay::render::EndReason::Stopped);
+            if (replay::render::replayActive()) replay::render::finish(replay::render::EndReason::Stopped);
             replay::stop();
             this->refresh();
         });
@@ -84,7 +84,9 @@ protected:
 
         std::string line1;
         if (replay::render::active()) {
-            line1 = replay::render::progressText() + "\nPress Off to stop and keep the video.";
+            line1 = replay::render::progressText() + (replay::render::replayActive()
+                ? "\nPress Off to stop and keep the video."
+                : "\nPress the record button to stop.");
         }
         else switch (b.mode) {
             case replay::Mode::Record:

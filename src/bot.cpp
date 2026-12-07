@@ -232,7 +232,7 @@ class $modify(ReplayPlayLayer, PlayLayer) {
 
     void resetLevel() {
         auto& b = replay::bot();
-        if (replay::render::active()) {
+        if (replay::render::replayActive()) {
             using replay::render::EndReason;
             auto reason = m_hasCompletedLevel ? EndReason::Finished
                 : (m_player1 && m_player1->m_isDead) ? EndReason::Died
@@ -281,7 +281,8 @@ class $modify(ReplayPlayLayer, PlayLayer) {
 
     void onQuit() {
         replay::render::cancelRequest();
-        replay::render::finish(replay::render::EndReason::Quit);
+        // a replay video ends with the level; a screen recording carries on
+        if (replay::render::replayActive()) replay::render::finish(replay::render::EndReason::Quit);
         replay::bot() = replay::Bot{};
         PlayLayer::onQuit();
     }
