@@ -1,20 +1,24 @@
 // The round record button that floats over every screen: menus, levels, the editor.
 // Click it to start or stop a video; drag it to move it.
 //
-// It isn't part of any scene. The swapBuffers hook in render.cpp draws it straight onto
-// the window after the frame has been copied for the video, so it's on screen but never
-// in a recording. It takes clicks through its own touch handler, ahead of everything else.
+// It lives in Geode's OverlayManager (the director's notification node), which stays on
+// top of every scene and is one of the two places Geode's touch dispatcher sends clicks
+// to. It's kept invisible, so the game itself never draws it: the swapBuffers hook in
+// render.cpp copies the frame for the video first and only then draws the button by hand,
+// so it's on screen but never in a recording.
 
 #include "render.hpp"
 
+#include <Geode/ui/OverlayManager.hpp>
 #include <algorithm>
 
 using namespace geode::prelude;
 
 namespace {
     constexpr float RADIUS = 14.f;
-    // ahead of every menu and popup in the game
     constexpr int TOUCH_PRIORITY = -100000;
+    // above Geode's notifications in the overlay
+    constexpr int Z_ORDER = 100000;
 
     CCPoint clampToWindow(CCPoint point) {
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -167,37 +171,39 @@ namespace {
     };
 
     RecordButton* g_button = nullptr;
-    // only compared, never used: the scene the button was made in
-    CCScene* g_buttonScene = nullptr;
 
     void removeButton() {
         if (!g_button) return;
         CCDirector::sharedDirector()->getTouchDispatcher()->removeDelegate(g_button);
+        g_button->removeFromParentAndCleanup(false);
         g_button->release();
         g_button = nullptr;
-        g_buttonScene = nullptr;
     }
 }
 
 namespace replay::overlay {
     void draw() {
         auto director = CCDirector::sharedDirector();
-        auto scene = director->getRunningScene();
-        if (!scene) return;
+        if (!director->getRunningScene()) return;
         if (!Mod::get()->getSettingValue<bool>("record-button")) return;
 
-        // Made again for every new scene: changing graphics settings reloads all of the
-        // game's textures, and a scene change is the safe moment to pick the new ones up.
-        if (g_button && scene != g_buttonScene) removeButton();
+        // Geode empties the overlay when the game reloads its textures (graphics
+        // settings); make the button again then, with the new textures.
+        auto overlay = OverlayManager::get();
+        if (g_button && g_button->getParent() != overlay) removeButton();
         if (!g_button) {
             g_button = RecordButton::create();
             if (!g_button) return;
             g_button->retain();
+            g_button->setVisible(false);
+            overlay->addChild(g_button, Z_ORDER);
             director->getTouchDispatcher()->addTargetedDelegate(g_button, TOUCH_PRIORITY, true);
-            g_buttonScene = scene;
         }
 
+        // only ever drawn here, after the video has its copy of the frame
         g_button->refresh();
+        g_button->setVisible(true);
         g_button->visit();
+        g_button->setVisible(false);
     }
 }

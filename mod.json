@@ -5,7 +5,7 @@
 	},
 	"id": "william.gd-replay",
 	"name": "Replay",
-	"version": "v1.2.0",
+	"version": "v1.2.1",
 	"developer": "William",
 	"description": "Record your clicks and play them back frame by frame, and record videos of anything in the game.",
 	"settings": {
